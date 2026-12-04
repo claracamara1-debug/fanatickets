@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fanatickets - Live Music & Events</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { background-color: #0b0c10; color: #c5c6c7; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .navbar-custom { background: linear-gradient(135deg, #0f2027, #203a43, #2c5364); border-bottom: 2px solid #66fcf1; }
+        .hero-banner { background: linear-gradient(rgba(0,0,0,0.7), rgba(11,12,16,1)), url('https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=1200&q=80') center/cover no-repeat; border-radius: 15px; padding: 50px 20px; }
+        .show-card { background-color: #1f2833; border: 1px solid #333; border-radius: 12px; transition: transform 0.3s; overflow: hidden; }
+        .show-card:hover { transform: translateY(-5px); border-color: #66fcf1; }
+        .show-img { height: 180px; object-fit: cover; width: 100%; }
+        .show-img-placeholder { height: 180px; background: linear-gradient(45deg, #1f2833, #45a29e); display: flex; align-items: center; justify-content: center; font-size: 3rem; color: #66fcf1; }
+        .btn-neon { background-color: #66fcf1; color: #0b0c10; font-weight: bold; border: none; }
+        .btn-neon:hover { background-color: #45a29e; color: #fff; }
+        .btn-outline-neon { border: 1px solid #66fcf1; color: #66fcf1; }
+        .btn-outline-neon:hover { background-color: #66fcf1; color: #0b0c10; }
+    </style>
+</head>
+<body>
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-custom mb-4 shadow">
+        <div class="container">
+            <a class="navbar-brand fw-bold fs-3 text-white" href="/">
+                <i class="fa-solid fa-compact-disc fa-spin text-info me-2"></i>Fanatickets
+            </a>
+            
+            <div class="d-flex align-items-center">
+                <!-- Se NAO estiver logado -->
+                <div th:if="${usuarioLogado == null}">
+                    <a href="/usuarios/login" class="btn btn-outline-neon me-2"><i class="fa-solid fa-right-to-bracket me-1"></i> Entrar</a>
+                    <a href="/usuarios/novo" class="btn btn-neon"><i class="fa-solid fa-user-plus me-1"></i> Criar Conta</a>
+                </div>
+
+                <!-- Se ESTIVER logado -->
+                <div th:if="${usuarioLogado != null}" class="text-white">
+                    <a th:if="${usuarioLogado.perfil == 'ADMIN'}" href="/usuarios/listar" class="btn btn-outline-warning btn-sm me-2">
+                        <i class="fa-solid fa-users-gear me-1"></i> Gerenciar Usuários
+                    </a>
+                    <a href="/compras/meus-ingressos" class="btn btn-outline-info btn-sm me-3">
+                        <i class="fa-solid fa-ticket me-1"></i> Meus Ingressos
+                    </a>
+                    <span class="me-3">Olá, <strong th:text="${usuarioLogado.nome}">Utilizador</strong> 
+                        <span class="badge bg-warning text-dark ms-1" th:text="${usuarioLogado.perfil}">PERFIL</span>
+                    </span>
+                    <a href="/usuarios/logout" class="btn btn-outline-danger btn-sm"><i class="fa-solid fa-power-off"></i> Sair</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- Banner Hero -->
+        <div class="hero-banner text-center text-white mb-5">
+            <h1 class="display-5 fw-bold mb-2"><i class="fa-solid fa-guitar me-3 text-warning"></i>Sente a Vibe do Ao Vivo!</h1>
+            <p class="lead text-light mb-4">Garante a tua entrada nos melhores eventos do ano.</p>
+            
+            <div th:if="${usuarioLogado != null and (usuarioLogado.perfil == 'ORGANIZADOR' or usuarioLogado.perfil == 'ADMIN')}">
+                <a href="/shows/novo" class="btn btn-neon btn-lg px-4"><i class="fa-solid fa-plus-circle me-2"></i>Cadastrar Evento</a>
+            </div>
+        </div>
+
+        <!-- Alerta de erro na exclusao caso haja restricao -->
+        <div th:if="${param.erro}" class="alert alert-danger text-center mb-4">
+            Não foi possível excluir o evento selecionado.
+        </div>
+
+        <!-- Card Grid de Shows -->
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4 mb-5">
+            <div class="col" th:each="show : ${shows}">
+                <div class="card h-100 show-card">
+                    <!-- Foto ou Placeholder -->
+                    <img th:if="${show.imagemUrl != null and !show.imagemUrl.isEmpty()}" th:src="${show.imagemUrl}" class="show-img" alt="Banner">
+                    <div th:if="${show.imagemUrl == null or show.imagemUrl.isEmpty()}" class="show-img-placeholder">
+                        <i class="fa-solid fa-music"></i>
+                    </div>
+
+                    <div class="card-body">
+                        <h4 class="card-title fw-bold text-white mb-3" th:text="${show.nome}">Nome do Show</h4>
+                        <p class="card-text mb-1 text-info"><i class="fa-solid fa-location-dot me-2"></i><span th:text="${show.local}">Local</span></p>
+                        <p class="card-text mb-2 text-warning"><i class="fa-solid fa-calendar-days me-2"></i><span th:text="${show.dataHora}">Data</span></p>
+                        <p class="card-text small text-muted" th:text="${show.descricao}">Descrição...</p>
+                    </div>
+
+                    <div class="card-footer bg-transparent border-top-0 d-grid gap-2 pb-3 px-3">
+                        <a th:href="@{/compras/comprar/{id}(id=${show.id})}" class="btn btn-neon"><i class="fa-solid fa-cart-shopping me-2"></i>Comprar Ingresso</a>
+                        
+                        <!-- Opções administrativas (ADMIN e ORGANIZADOR) -->
+                        <div th:if="${usuarioLogado != null and (usuarioLogado.perfil == 'ORGANIZADOR' or usuarioLogado.perfil == 'ADMIN')}" class="d-grid gap-2">
+                            <a th:href="@{/ingressos/novo/{id}(id=${show.id})}" class="btn btn-outline-neon btn-sm"><i class="fa-solid fa-sliders me-1"></i>Gerenciar Ingressos</a>
+                            <a th:href="@{/shows/editar/{id}(id=${show.id})}" class="btn btn-outline-warning btn-sm"><i class="fa-solid fa-pen-to-square me-1"></i>Editar Show</a>
+                            <a th:href="@{/shows/deletar/{id}(id=${show.id})}" class="btn btn-outline-danger btn-sm" onclick="return confirm('Tem certeza que deseja excluir este show?');"><i class="fa-solid fa-trash me-1"></i>Excluir Show</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

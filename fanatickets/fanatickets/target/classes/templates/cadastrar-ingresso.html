@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Ingressos - Fanatickets</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { background-color: #0b0c10; color: #c5c6c7; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .card-custom { background-color: #1f2833; border: 1px solid #333; border-radius: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.5); }
+        .btn-neon { background-color: #66fcf1; color: #0b0c10; font-weight: bold; border: none; }
+        .btn-neon:hover { background-color: #45a29e; color: #fff; }
+        .form-control, .form-select { background-color: #0b0c10; border: 1px solid #45a29e; color: #fff; }
+        .form-control:focus, .form-select:focus { background-color: #0b0c10; border-color: #66fcf1; color: #fff; box-shadow: 0 0 10px rgba(102, 252, 241, 0.5); }
+        .table-custom { color: #c5c6c7; }
+        .table-custom th { background-color: #0b0c10; border-color: #333; color: #66fcf1; }
+        .table-custom td { border-color: #333; }
+    </style>
+</head>
+<body class="py-5">
+
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-7">
+                
+                <!-- Card de Formulário -->
+                <div class="card card-custom p-4 mb-4">
+                    <div class="mb-4">
+                        <h3 class="fw-bold text-white"><i class="fa-solid fa-sliders text-info me-2"></i>Gerenciar Ingressos</h3>
+                        <p class="text-info mb-0">Show: <strong th:text="${show.nome}" class="text-white">Nome do Show</strong></p>
+                    </div>
+
+                    <form th:action="@{/ingressos/salvar}" th:object="${ingresso}" method="post">
+                        <input type="hidden" th:field="*{show.id}" />
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label text-light"><i class="fa-solid fa-layer-group me-1"></i> Tipo:</label>
+                                <select class="form-select" th:field="*{tipo}" required>
+                                    <option value="PISTA">Pista</option>
+                                    <option value="VIP">VIP</option>
+                                    <option value="CAMAROTE">Camarote</option>
+                                </select>
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label text-light"><i class="fa-solid fa-tag me-1"></i> Preço (R$):</label>
+                                <input type="number" step="0.01" class="form-control" th:field="*{preco}" placeholder="150.00" required />
+                            </div>
+
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label text-light"><i class="fa-solid fa-boxes-stacked me-1"></i> Stock:</label>
+                                <input type="number" class="form-control" th:field="*{quantidadeDisponivel}" placeholder="500" required />
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-3">
+                            <button type="submit" class="btn btn-neon py-2"><i class="fa-solid fa-plus me-1"></i> Adicionar Lote de Ingressos</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Tabela de Ingressos já Cadastrados -->
+                <div class="card card-custom p-4">
+                    <h5 class="fw-bold text-white mb-3"><i class="fa-solid fa-list-check text-warning me-2"></i>Lotes Ativos</h5>
+
+                    <div th:if="${#lists.isEmpty(listaIngressos)}" class="text-muted text-center py-3">
+                        <i>Nenhum ingresso cadastrado para este evento.</i>
+                    </div>
+
+                    <div th:if="${!#lists.isEmpty(listaIngressos)}" class="table-responsive">
+                        <table class="table table-custom align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Tipo</th>
+                                    <th>Preço</th>
+                                    <th>Qtd. Disponível</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="ing : ${listaIngressos}">
+                                    <td><span class="badge bg-secondary" th:text="${ing.tipo}">PISTA</span></td>
+                                    <td class="text-info fw-bold" th:text="'R$ ' + ${ing.preco}">R$ 100.00</td>
+                                    <td class="text-warning fw-bold" th:text="${ing.quantidadeDisponivel}">100</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <a href="/" class="btn btn-outline-secondary text-light mt-4">← Voltar para a Página Inicial</a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

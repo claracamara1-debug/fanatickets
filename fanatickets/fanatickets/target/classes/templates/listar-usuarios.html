@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Gerenciar Contas - Fanatickets</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-dark text-light py-5">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h3 class="fw-bold text-white">Gerenciar Contas</h3>
+            <a href="/" class="btn btn-outline-info btn-sm">← Voltar para Início</a>
+        </div>
+
+        <table class="table table-dark table-striped table-bordered align-middle">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nome</th>
+                    <th>E-mail</th>
+                    <th>Perfil</th>
+                    <th class="text-center">Ações</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="u : ${usuarios}">
+                    <td th:text="${u.id}"></td>
+                    <td th:text="${u.nome}"></td>
+                    <td th:text="${u.email}"></td>
+                    <td><span class="badge bg-info text-dark" th:text="${u.perfil}"></span></td>
+                    <td class="text-center">
+                        <a th:if="${usuarioLogado != null and u.id != usuarioLogado.id}"
+                           th:href="@{/usuarios/deletar/{id}(id=${u.id})}"
+                           class="btn btn-danger btn-sm"
+                           onclick="return confirm('Excluir esta conta?')">
+                            Excluir
+                        </a>
+                        <span th:if="${usuarioLogado != null and u.id == usuarioLogado.id}" class="text-muted small">
+                            (Você)
+                        </span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>
